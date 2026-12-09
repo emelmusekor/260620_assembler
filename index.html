@@ -9,7 +9,7 @@
 <body>
 <header>
 <h1>4-bit Datapath Simulator</h1>
-<p>PC, RAM, IR, control unit, register latch, ALU bit-slice, accumulator, output latch의 상태 전이를 추적합니다.</p>
+<p>PC, RAM, IR, 제어 장치, 레지스터 래치, ALU 비트 슬라이스, 누산기(ACC), 출력 래치의 상태 변화를 추적합니다.</p>
 </header>
 <main class="layout">
 <aside>
@@ -18,7 +18,7 @@
 <label>작업 선택<select id="task"></select></label>
 <div class="grid" style="margin-top:8px">
 <label>입력 A<input id="ain" type="number" min="0" max="15"></label>
-<label>입력 B / immediate<input id="bin" type="number" min="0" max="15"></label>
+<label>입력 B / 즉시값<input id="bin" type="number" min="0" max="15"></label>
 </div>
 <button class="dark" id="load" style="margin-top:8px">메모리 로드</button>
 <div class="summary" id="sum"></div>
@@ -26,18 +26,18 @@
 <section class="card">
 <h2>실행 제어</h2>
 <div class="grid">
-<button id="step">1 cycle</button>
-<button id="run">run</button>
-<button id="reset">reset</button>
+<button id="step">1 사이클</button>
+<button id="run">실행</button>
+<button id="reset">초기화</button>
 </div>
 </section>
 <section class="card">
-<h2>Cycle</h2>
+<h2>사이클</h2>
 <div class="phase" id="phase">T0 Fetch</div>
-<p class="explain">T0 fetch, T1 decode, T2 execute, T3 write-back으로 단순화한 datapath 모델입니다.</p>
+<p class="explain">T0 인출(fetch), T1 해독(decode), T2 실행(execute), T3 기록(write-back)으로 단순화한 데이터패스 모델입니다.</p>
 </section>
 <section class="card">
-<h2>Architectural state</h2>
+<h2>레지스터 상태</h2>
 <div class="regs mono">
 <div><span>PC</span><b id="r_pc">0000</b></div>
 <div><span>IR</span><b id="r_ir">0000</b></div>
@@ -55,36 +55,36 @@
 </aside>
 <section>
 <section class="card">
-<h2>Datapath overview</h2>
+<h2>데이터패스 개요</h2>
 <div class="flow">
 <div class="unit"><h3>PC</h3><p id="pcbox">PC=0000</p></div>
 <div class="arrow">→</div>
 <div class="unit"><h3>RAM / IR</h3><p id="ir">IR=0000 NOP</p></div>
 <div class="arrow">→</div>
-<div class="unit"><h3>Control</h3><p id="ctrl">control=MEM_READ</p></div>
-<div class="unit"><h3>Input</h3><p>A와 B 값이 순서대로 input bus에 올라갑니다.</p></div>
+<div class="unit"><h3>제어</h3><p id="ctrl">control=MEM_READ</p></div>
+<div class="unit"><h3>입력</h3><p>A와 B 값이 순서대로 입력 버스에 올라갑니다.</p></div>
 <div class="arrow">→</div>
-<div class="unit"><h3>Register file</h3><p>A/B register가 load enable에 따라 값을 latch합니다.</p></div>
+<div class="unit"><h3>레지스터</h3><p>A/B 레지스터가 로드 신호에 따라 값을 저장합니다.</p></div>
 <div class="arrow">→</div>
-<div class="unit"><h3>ALU</h3><p>4개의 bit-slice가 병렬로 결과 비트를 만듭니다.</p></div>
-<div class="unit"><h3>ACC</h3><p>ALU 결과를 write-back 단계에서 latch합니다.</p></div>
+<div class="unit"><h3>ALU</h3><p>4개의 비트 슬라이스가 병렬로 결과 비트를 만듭니다.</p></div>
+<div class="unit"><h3>ACC</h3><p>ALU 결과를 기록 단계에서 저장합니다.</p></div>
 <div class="arrow">→</div>
-<div class="unit"><h3>OUT</h3><p>출력 latch</p></div>
+<div class="unit"><h3>OUT</h3><p>출력 래치</p></div>
 <div class="arrow">→</div>
 <div class="unit"><h3>LED</h3><p id="leds"></p></div>
 </div>
 </section>
 <section class="card">
-<h2>Data movement frame</h2>
+<h2>데이터 이동</h2>
 <div class="moveFrame">
 <svg class="moveSvg" viewBox="0 0 1000 360">
 <defs><marker id="mArrow" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,3.5 L0,7Z" fill="#2563eb"/></marker></defs>
 <g class="flowNode" id="fn_pc"><rect x="35" y="35" width="120" height="62" rx="10"/><text x="95" y="72" text-anchor="middle">PC</text></g>
 <g class="flowNode" id="fn_ram"><rect x="245" y="35" width="140" height="62" rx="10"/><text x="315" y="72" text-anchor="middle">RAM</text></g>
 <g class="flowNode" id="fn_ir"><rect x="475" y="35" width="120" height="62" rx="10"/><text x="535" y="72" text-anchor="middle">IR</text></g>
-<g class="flowNode" id="fn_ctrl"><rect x="715" y="35" width="155" height="62" rx="10"/><text x="792" y="72" text-anchor="middle">Control</text></g>
-<g class="flowNode" id="fn_input"><rect x="35" y="225" width="145" height="62" rx="10"/><text x="108" y="262" text-anchor="middle">Input bus</text></g>
-<g class="flowNode" id="fn_reg"><rect x="270" y="225" width="165" height="62" rx="10"/><text x="352" y="262" text-anchor="middle">A/B registers</text></g>
+<g class="flowNode" id="fn_ctrl"><rect x="715" y="35" width="155" height="62" rx="10"/><text x="792" y="72" text-anchor="middle">제어</text></g>
+<g class="flowNode" id="fn_input"><rect x="35" y="225" width="145" height="62" rx="10"/><text x="108" y="262" text-anchor="middle">입력 버스</text></g>
+<g class="flowNode" id="fn_reg"><rect x="270" y="225" width="165" height="62" rx="10"/><text x="352" y="262" text-anchor="middle">A/B 레지스터</text></g>
 <g class="flowNode" id="fn_alu"><rect x="545" y="225" width="135" height="62" rx="10"/><text x="612" y="262" text-anchor="middle">ALU</text></g>
 <g class="flowNode" id="fn_acc"><rect x="755" y="225" width="115" height="62" rx="10"/><text x="812" y="262" text-anchor="middle">ACC</text></g>
 <g class="flowNode" id="fn_out"><rect x="755" y="305" width="115" height="46" rx="10"/><text x="812" y="334" text-anchor="middle">OUT</text></g>
@@ -104,15 +104,15 @@
 <div class="flowCaption" id="flowLabel"></div>
 </section>
 <section class="card">
-<h2>Register latch view</h2>
+<h2>레지스터 래치</h2>
 <div class="detailgrid" id="regdetail"></div>
 </section>
 <section class="card">
-<h2>ALU bit-slice view</h2>
+<h2>ALU 비트 슬라이스</h2>
 <div class="box" id="aludetail"></div>
 </section>
 <section class="card">
-<h2>Trace</h2>
+<h2>실행 기록</h2>
 <ol class="log" id="log"></ol>
 </section>
 </section>
