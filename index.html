@@ -3,12 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>4-bit Datapath Simulator</title>
-<link rel="stylesheet" href="style.css">
+<title>4비트 데이터패스 시뮬레이터</title>
+<meta name="description" content="CPU 안에서 값이 이동하는 과정을 인출, 해독, 실행, 기록 단계로 살펴봅니다.">
+<meta property="og:title" content="4비트 데이터패스 시뮬레이터">
+<meta property="og:description" content="CPU 안의 값 이동을 단계별로 보는 도구">
+<meta property="og:image" content="https://emelmusekor.github.io/shots/assembler.webp">
+<meta property="og:url" content="https://emelmusekor.github.io/260620_assembler/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6' y='6' width='20' height='20' rx='3' fill='%23111827'/%3E%3Cpath stroke='%23111827' stroke-width='2' d='M11 1v5M21 1v5M11 26v5M21 26v5M1 11h5M1 21h5M26 11h5M26 21h5'/%3E%3Ctext x='16' y='21' font-size='13' text-anchor='middle' fill='white'%3E4%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <header>
-<h1>4-bit Datapath Simulator</h1>
+<h1>4비트 데이터패스 시뮬레이터</h1>
 <p>PC, RAM, IR, 제어 장치, 레지스터 래치, ALU 비트 슬라이스, 누산기(ACC), 출력 래치의 상태 변화를 추적합니다.</p>
 </header>
 <main class="layout">
@@ -26,7 +32,7 @@
 <section class="card">
 <h2>실행 제어</h2>
 <div class="grid">
-<button id="step">1 사이클</button>
+<button id="step">한 단계</button>
 <button id="run">실행</button>
 <button id="reset">초기화</button>
 </div>
@@ -76,7 +82,7 @@
 </section>
 <section class="card">
 <h2>데이터 이동</h2>
-<div class="moveFrame">
+<div class="moveFrame" tabindex="0" role="region" aria-label="데이터 이동 그림">
 <svg class="moveSvg" viewBox="0 0 1000 360">
 <defs><marker id="mArrow" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,3.5 L0,7Z" fill="#2563eb"/></marker></defs>
 <g class="flowNode" id="fn_pc"><rect x="35" y="35" width="120" height="62" rx="10"/><text x="95" y="72" text-anchor="middle">PC</text></g>
@@ -117,7 +123,7 @@
 </section>
 </section>
 </main>
-<script src="app.js"></script>
-<script src="flow.js"></script>
+<script src="app.js?v=2"></script>
+<script src="flow.js?v=2"></script>
 </body>
 </html>
