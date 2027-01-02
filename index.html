@@ -10,121 +10,50 @@
 <meta property="og:description" content="CPU 안의 값 이동을 단계별로 보는 도구">
 <meta property="og:image" content="https://emelmusekor.github.io/shots/assembler.webp">
 <meta property="og:url" content="https://emelmusekor.github.io/260620_assembler/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6' y='6' width='20' height='20' rx='3' fill='%23111827'/%3E%3Cpath stroke='%23111827' stroke-width='2' d='M11 1v5M21 1v5M11 26v5M21 26v5M1 11h5M1 21h5M26 11h5M26 21h5'/%3E%3Ctext x='16' y='21' font-size='13' text-anchor='middle' fill='white'%3E4%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6' y='6' width='20' height='20' rx='3' fill='%2314503c'/%3E%3Cpath stroke='%2314503c' stroke-width='2' d='M11 1v5M21 1v5M11 26v5M21 26v5M1 11h5M1 21h5M26 11h5M26 21h5'/%3E%3Ctext x='16' y='21' font-size='13' text-anchor='middle' fill='white'%3E4%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <header>
 <h1>4비트 데이터패스 시뮬레이터</h1>
-<p>PC, RAM, IR, 제어 장치, 레지스터 래치, ALU 비트 슬라이스, 누산기(ACC), 출력 래치의 상태 변화를 추적합니다.</p>
+<label class="pick"><span>작업</span><select id="task"></select></label>
+<button id="edit" aria-pressed="false">명령 직접 고르기</button>
+<button id="logbtn">실행 기록</button>
 </header>
-<main class="layout">
-<aside>
-<section class="card">
-<h2>실행할 작업</h2>
-<label>작업 선택<select id="task"></select></label>
-<div class="grid" style="margin-top:8px">
-<label>입력 A<input id="ain" type="number" min="0" max="15"></label>
-<label>입력 B / 즉시값<input id="bin" type="number" min="0" max="15"></label>
+<main id="board">
+<svg id="wires" aria-hidden="true"></svg>
+<div class="col c1">
+<section class="part" id="p_pc"><h2>PC <small>프로그램 카운터</small></h2><p class="what">다음에 읽을 줄 번호</p><div class="val" id="v_pc"></div></section>
+<section class="part" id="p_ram"><h2>RAM <small>메모리</small></h2><ol id="mem"></ol></section>
 </div>
-<button class="dark" id="load" style="margin-top:8px">메모리 로드</button>
-<div class="summary" id="sum"></div>
-</section>
-<section class="card">
-<h2>실행 제어</h2>
-<div class="grid">
-<button id="step">한 단계</button>
-<button id="run">실행</button>
-<button id="reset">초기화</button>
+<div class="col c2">
+<section class="part" id="p_ir"><h2>IR <small>명령 레지스터</small></h2><p class="what">지금 읽은 명령</p><div class="val" id="v_ir"></div><output class="name" id="irname"></output></section>
+<section class="part" id="p_ctrl"><h2>제어 장치</h2><p class="what">명령을 보고 부품에 신호를 보내요</p><ol id="phases"><li>T0 인출<small>명령 읽기</small></li><li>T1 해독<small>뜻 알기</small></li><li>T2 실행<small>옮기고 계산</small></li><li>T3 기록<small>저장하기</small></li></ol><output class="signal" id="signal"></output></section>
 </div>
-</section>
-<section class="card">
-<h2>사이클</h2>
-<div class="phase" id="phase">T0 Fetch</div>
-<p class="explain">T0 인출(fetch), T1 해독(decode), T2 실행(execute), T3 기록(write-back)으로 단순화한 데이터패스 모델입니다.</p>
-</section>
-<section class="card">
-<h2>레지스터 상태</h2>
-<div class="regs mono">
-<div><span>PC</span><b id="r_pc">0000</b></div>
-<div><span>IR</span><b id="r_ir">0000</b></div>
-<div><span>A</span><b id="r_a">0000</b></div>
-<div><span>B</span><b id="r_b">0000</b></div>
-<div><span>ACC</span><b id="r_acc">0000</b></div>
-<div><span>OUT</span><b id="r_out">0000</b></div>
-<div><span>IN</span><b id="r_input">0000</b></div>
+<div class="col c3">
+<section class="part input" id="p_swa"><h2>입력 A <output id="deca"></output></h2><div class="sw" id="swa" role="group" aria-label="입력 A 네 자리 스위치"></div></section>
+<section class="part" id="p_a"><h2>레지스터 A <i class="lamp">LOAD</i></h2><p class="what">계산할 수를 잠깐 담는 칸</p><div class="val" id="v_a"></div></section>
+<section class="part input" id="p_swb"><h2>입력 B <output id="decb"></output></h2><div class="sw" id="swb" role="group" aria-label="입력 B 네 자리 스위치"></div></section>
+<section class="part" id="p_b"><h2>레지스터 B <i class="lamp">LOAD</i></h2><p class="what">두 번째 수를 담는 칸</p><div class="val" id="v_b"></div></section>
 </div>
-</section>
-<section class="card">
-<h2>메모리 이미지</h2>
-<div id="mem"></div>
-</section>
-</aside>
-<section>
-<section class="card">
-<h2>데이터패스 개요</h2>
-<div class="flow">
-<div class="unit"><h3>PC</h3><p id="pcbox">PC=0000</p></div>
-<div class="arrow">→</div>
-<div class="unit"><h3>RAM / IR</h3><p id="ir">IR=0000 NOP</p></div>
-<div class="arrow">→</div>
-<div class="unit"><h3>제어</h3><p id="ctrl">control=MEM_READ</p></div>
-<div class="unit"><h3>입력</h3><p>A와 B 값이 순서대로 입력 버스에 올라갑니다.</p></div>
-<div class="arrow">→</div>
-<div class="unit"><h3>레지스터</h3><p>A/B 레지스터가 로드 신호에 따라 값을 저장합니다.</p></div>
-<div class="arrow">→</div>
-<div class="unit"><h3>ALU</h3><p>4개의 비트 슬라이스가 병렬로 결과 비트를 만듭니다.</p></div>
-<div class="unit"><h3>ACC</h3><p>ALU 결과를 기록 단계에서 저장합니다.</p></div>
-<div class="arrow">→</div>
-<div class="unit"><h3>OUT</h3><p>출력 래치</p></div>
-<div class="arrow">→</div>
-<div class="unit"><h3>LED</h3><p id="leds"></p></div>
+<div class="col c4">
+<section class="part" id="p_alu"><h2>ALU <small>계산 회로</small></h2><table id="alu"></table><p class="what" id="alunote"></p></section>
+<section class="part" id="p_acc"><h2>ACC <small>누산기</small> <i class="lamp">LOAD</i></h2><p class="what">계산 결과를 받아 두는 칸</p><div class="val" id="v_acc"></div></section>
+<section class="part" id="p_out"><h2>OUT <small>출력</small> <i class="lamp">LOAD</i></h2><div class="val leds" id="v_out"></div><p id="check"></p></section>
 </div>
-</section>
-<section class="card">
-<h2>데이터 이동</h2>
-<div class="moveFrame" tabindex="0" role="region" aria-label="데이터 이동 그림">
-<svg class="moveSvg" viewBox="0 0 1000 360">
-<defs><marker id="mArrow" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,3.5 L0,7Z" fill="#2563eb"/></marker></defs>
-<g class="flowNode" id="fn_pc"><rect x="35" y="35" width="120" height="62" rx="10"/><text x="95" y="72" text-anchor="middle">PC</text></g>
-<g class="flowNode" id="fn_ram"><rect x="245" y="35" width="140" height="62" rx="10"/><text x="315" y="72" text-anchor="middle">RAM</text></g>
-<g class="flowNode" id="fn_ir"><rect x="475" y="35" width="120" height="62" rx="10"/><text x="535" y="72" text-anchor="middle">IR</text></g>
-<g class="flowNode" id="fn_ctrl"><rect x="715" y="35" width="155" height="62" rx="10"/><text x="792" y="72" text-anchor="middle">제어</text></g>
-<g class="flowNode" id="fn_input"><rect x="35" y="225" width="145" height="62" rx="10"/><text x="108" y="262" text-anchor="middle">입력 버스</text></g>
-<g class="flowNode" id="fn_reg"><rect x="270" y="225" width="165" height="62" rx="10"/><text x="352" y="262" text-anchor="middle">A/B 레지스터</text></g>
-<g class="flowNode" id="fn_alu"><rect x="545" y="225" width="135" height="62" rx="10"/><text x="612" y="262" text-anchor="middle">ALU</text></g>
-<g class="flowNode" id="fn_acc"><rect x="755" y="225" width="115" height="62" rx="10"/><text x="812" y="262" text-anchor="middle">ACC</text></g>
-<g class="flowNode" id="fn_out"><rect x="755" y="305" width="115" height="46" rx="10"/><text x="812" y="334" text-anchor="middle">OUT</text></g>
-<g class="flowNode" id="fn_led"><rect x="910" y="305" width="75" height="46" rx="10"/><text x="947" y="334" text-anchor="middle">LED</text></g>
-<path class="flowPath" id="flow_pc_ram" d="M155 66 H245" marker-end="url(#mArrow)"/>
-<path class="flowPath" id="flow_ram_ir" d="M385 66 H475" marker-end="url(#mArrow)"/>
-<path class="flowPath ctrl" id="flow_ir_ctrl" d="M595 66 H715" marker-end="url(#mArrow)"/>
-<path class="flowPath" id="flow_in_reg" d="M180 256 H270" marker-end="url(#mArrow)"/>
-<path class="flowPath" id="flow_reg_alu" d="M435 256 H545" marker-end="url(#mArrow)"/>
-<path class="flowPath ctrl" id="flow_ctrl_alu" d="M792 97 V155 H612 V225" marker-end="url(#mArrow)"/>
-<path class="flowPath" id="flow_alu_acc" d="M680 256 H755" marker-end="url(#mArrow)"/>
-<path class="flowPath" id="flow_acc_out" d="M812 287 V305" marker-end="url(#mArrow)"/>
-<path class="flowPath" id="flow_out_led" d="M870 328 H910" marker-end="url(#mArrow)"/>
-<g id="flowToken" style="display:none"><circle class="tokenBubble" r="18"/><text class="tokenText" id="flowTokenText">0000</text></g>
-</svg>
-</div>
-<div class="flowCaption" id="flowLabel"></div>
-</section>
-<section class="card">
-<h2>레지스터 래치</h2>
-<div class="detailgrid" id="regdetail"></div>
-</section>
-<section class="card">
-<h2>ALU 비트 슬라이스</h2>
-<div class="box" id="aludetail"></div>
-</section>
-<section class="card">
-<h2>실행 기록</h2>
-<ol class="log" id="log"></ol>
-</section>
-</section>
+<div id="tokens" aria-hidden="true"></div>
 </main>
-<script src="app.js?v=2"></script>
-<script src="flow.js?v=2"></script>
+<footer>
+<p id="say" aria-live="polite"></p>
+<div class="controls">
+<button id="step" class="main">한 단계</button>
+<button id="run">이어서 실행</button>
+<button id="reset">처음으로</button>
+<div class="speed" role="group" aria-label="빠르기"><span>빠르기</span><button data-v="1500">느리게</button><button data-v="800" aria-pressed="true">보통</button><button data-v="350">빠르게</button></div>
+</div>
+</footer>
+<dialog id="logdlg"><h2>실행 기록</h2><ol id="log"></ol><form method="dialog"><button>닫기</button></form></dialog>
+<script src="core.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
