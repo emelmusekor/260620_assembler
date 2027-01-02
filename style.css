@@ -25,7 +25,7 @@ h1{font-size:19px;margin:0 auto 0 0}
 .bulb b{display:grid;place-items:center;width:30px;height:32px;border-radius:50% 50% 42% 42%;border:2px solid #4b7c68;background:#123b2e;color:var(--dim);font:700 17px ui-monospace,Consolas,monospace}
 .bulb.on b{background:var(--lit);border-color:#ffe29a;color:#2a1c00;box-shadow:0 0 12px #ffc93c99}
 .bulb small,.tog small{font-size:13px;color:var(--dim);line-height:1.3}
-.lamp{margin-left:auto;font:700 13px ui-monospace,Consolas,monospace;font-style:normal;color:#5f8a78;border:1px solid #3a6753;border-radius:4px;padding:0 5px;align-self:center}
+.lamp{margin-left:auto;font:700 13px ui-monospace,Consolas,monospace;font-style:normal;color:#72a48f;border:1px solid #3a6753;border-radius:4px;padding:0 5px;align-self:center}
 .part.load{border-color:var(--lit)}.part.load .lamp{background:var(--ctl);border-color:var(--ctl);color:#03222f}
 .name{display:block;margin-top:6px;font-size:16px;font-weight:700;white-space:pre-wrap;min-height:22px}
 #mem{list-style:none;margin:6px 0 0;padding:0}
